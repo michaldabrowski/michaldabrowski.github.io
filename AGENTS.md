@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is a minimalist developer blog built with Zola (Rust-based static site generator), hosted on GitHub Pages at dabrowski.io.
+This is a minimalist developer blog built with Jekyll and the Chirpy theme, hosted on GitHub Pages at dabrowski.io.
 
 For detailed technical specifications, see: @./SPECIFICATIONS.md
 
@@ -10,8 +10,8 @@ For detailed technical specifications, see: @./SPECIFICATIONS.md
 
 | Component | Technology |
 |-----------|------------|
-| Static Site Generator | Zola (v0.19+) |
-| CSS Framework | Pico CSS (classless) |
+| Static Site Generator | Jekyll (Ruby) |
+| Theme | Chirpy Jekyll Theme (gem-based, v7.4+) |
 | Hosting | GitHub Pages |
 | Comments | Giscus (GitHub Discussions) |
 | Analytics | GoatCounter |
@@ -21,77 +21,85 @@ For detailed technical specifications, see: @./SPECIFICATIONS.md
 
 ```
 .
-├── config.toml           # Zola configuration
-├── content/
-│   ├── _index.md        # Homepage
-│   ├── blog/            # Blog posts
-│   │   ├── _index.md
-│   │   └── *.md
-│   └── pages/           # Static pages (about, contact)
-├── sass/                # Custom SCSS overrides
-├── static/              # Static assets (images, fonts)
-├── templates/           # Tera templates
-│   ├── base.html
-│   ├── index.html
-│   ├── page.html
-│   ├── section.html
-│   └── partials/
-└── themes/              # (optional) Zola themes
+├── _config.yml           # Jekyll configuration
+├── _data/                # Data files (contact.yml, share.yml)
+├── _plugins/             # Jekyll plugins (posts-lastmod-hook.rb)
+├── _posts/               # Blog posts (YYYY-MM-DD-title.md)
+├── _tabs/                # Sidebar pages (about, archives, categories, tags)
+├── assets/
+│   ├── css/              # Custom CSS overrides
+│   ├── img/              # Images and favicons
+│   ├── js/               # JavaScript overrides
+│   └── lib/              # Chirpy static assets (git submodule)
+├── tools/                # Helper scripts (run.sh)
+├── .github/workflows/    # GitHub Actions CI/CD
+├── Gemfile               # Ruby dependencies
+├── index.html            # Homepage (layout: home)
+├── CNAME                 # Custom domain: dabrowski.io
+├── AGENTS.md             # This file
+└── SPECIFICATIONS.md     # Technical specifications
 ```
 
 ## Development Commands
 
 ```bash
-# Install Zola (macOS)
-brew install zola
+# Install Ruby dependencies
+bundle install
 
 # Development server with live reload
-zola serve
+bundle exec jekyll serve -l
+
+# Development server (alternative via helper script)
+bash tools/run.sh
 
 # Build for production
-zola build
+JEKYLL_ENV=production bundle exec jekyll build
 
-# Check for errors
-zola check
+# Build and test
+bundle exec jekyll b && bundle exec htmlproofer _site --disable-external
 ```
 
 ## Content Guidelines
 
 - All content in English
-- Blog posts in `content/blog/` as Markdown files
-- Use TOML frontmatter for metadata
+- Blog posts in `_posts/` as Markdown files with `YYYY-MM-DD-title.md` naming
+- Use YAML frontmatter for metadata
 - Code blocks with language specifier for syntax highlighting
+- Images for posts go in `assets/img/posts/`
 
 ## Frontmatter Template
 
-```toml
-+++
-title = "Post Title"
-date = 2026-01-31
-description = "Brief description for SEO"
-
-[taxonomies]
-tags = ["rust", "programming"]
-+++
+```yaml
+---
+title: "Post Title"
+date: 2026-01-31
+description: "Brief description for SEO"
+categories: [Category]
+tags: [tag1, tag2]
+toc: true
+---
 ```
 
 ## Styling Rules
 
-- Keep CSS minimal - rely on Pico CSS defaults
-- Custom styles only in `sass/custom.scss`
-- Dark mode via `prefers-color-scheme` + manual toggle
-- No JavaScript except: search, Giscus comments, GoatCounter
+- Rely on Chirpy theme defaults (Bootstrap-based)
+- Custom CSS overrides only in `assets/css/jekyll-theme-chirpy.scss`
+- Dark/light mode toggle built into Chirpy sidebar
+- Minimal JavaScript - theme handles search, TOC, dark mode, PWA
 
 ## Deployment
 
-Automatic via GitHub Actions on push to main branch.
-Output goes directly to GitHub Pages via artifacts.
+Automatic via GitHub Actions on push to `master` branch.
+- Jekyll builds with `JEKYLL_ENV=production`
+- HTML is validated with `htmlproofer`
+- Output deploys to GitHub Pages via artifacts
 
 ## Do NOT
 
-- Add unnecessary JavaScript
-- Override Pico CSS without strong reason
+- Add unnecessary JavaScript beyond what Chirpy provides
+- Override Chirpy theme styles without strong reason
 - Use non-semantic HTML
 - Add tracking beyond GoatCounter
 - Create complex build pipelines
-- Add web fonts (use system font stack)
+- Add web fonts (use system font stack via Chirpy)
+- Modify files in `assets/lib/` (managed by git submodule)

@@ -13,40 +13,50 @@ Create a minimalist developer blog with:
 
 ### 2.1 Static Site Generator
 
-**Zola** (https://getzola.org)
-- Version: 0.19.x or latest
-- Language: Rust
-- Template engine: Tera (Jinja2-like)
-- Markdown: CommonMark + GFM extensions
+**Jekyll** (https://jekyllrb.com)
+- Version: latest stable (via Bundler)
+- Language: Ruby
+- Template engine: Liquid
+- Markdown: Kramdown (CommonMark-compatible)
 
-**Why Zola:**
-- Single binary, no dependencies
-- Fastest build times among SSGs
-- Built-in syntax highlighting (syntect)
-- Built-in Sass compilation
-- Built-in search index generation
-- Native GitHub Pages support
+**Theme: Chirpy** (https://github.com/cotes2020/jekyll-theme-chirpy)
+- Version: 7.4.x (gem-based via Gemfile)
+- Feature-rich, minimal, responsive
+- Built-in dark mode, search, TOC, PWA, archives, categories, tags
+
+**Why Jekyll + Chirpy:**
+- Most widely adopted static site generator for GitHub Pages
+- Chirpy is a mature, feature-rich theme for technical writing (9.8k+ stars)
+- Gem-based theme installation for easy upgrades
+- Built-in support for Giscus comments, GoatCounter analytics
+- Server-side syntax highlighting via Rouge
+- PWA support out of the box
+- Excellent SEO defaults
 
 ### 2.2 Frontend
 
-**CSS Framework: Pico CSS**
-- Classless CSS framework
-- Built-in dark mode support
-- Semantic HTML styling
-- ~10KB minified
-- No build step required
+**CSS Framework: Bootstrap** (via Chirpy theme)
+- Responsive grid system
+- Dark/light mode with sidebar toggle
+- Chirpy's custom SCSS built on Bootstrap
 
 **Custom CSS:**
-- Minimal overrides in `sass/custom.scss`
-- CSS custom properties for theming
+- Optional overrides in `assets/css/jekyll-theme-chirpy.scss`
 - System font stack (no web fonts)
 
 **JavaScript:**
-- Minimal, only for:
-  - Search functionality (Zola-generated index)
+- Chirpy bundles JS for:
+  - Built-in search (client-side)
+  - Table of Contents (scroll spy)
+  - Dark mode toggle
+  - PWA service worker
+  - Clipboard copy for code blocks
+  - Lazy loading
+- External JS only for:
   - Giscus comments widget
   - GoatCounter analytics snippet
-  - Dark mode toggle (if not CSS-only)
+  - MathJax/KaTeX (optional, per-post)
+  - Mermaid diagrams (optional, per-post)
 
 ### 2.3 Hosting
 
@@ -67,61 +77,103 @@ Create a minimalist developer blog with:
 
 ### 3.1 Syntax Highlighting
 
-**Implementation:** Zola's built-in syntect
-- Server-side rendering (zero JS)
-- Theme: TBD (should support dark/light mode)
-- Line numbers: Optional per code block
-- Language detection: Automatic from fence markers
+**Implementation:** Rouge (server-side, via Kramdown)
+- Server-side rendering (zero JS overhead)
+- Line numbers: Enabled for code blocks
+- Language detection: From fence markers
+- Theme: Chirpy's built-in light/dark syntax theme
 
-**Supported languages:** All syntect/TextMate grammars including:
+**Supported languages:** All Rouge grammars including:
 - Rust, Python, JavaScript, TypeScript
 - Go, Java, C, C++
 - Shell/Bash, YAML, TOML, JSON
-- HTML, CSS, SQL, Markdown
+- HTML, CSS, SQL, Markdown, Ruby
 
 ### 3.2 Dark/Light Mode
 
-**Implementation:** CSS-based
+**Implementation:** Chirpy built-in
 - Default: Follow system preference (`prefers-color-scheme`)
-- Manual toggle: Persist in localStorage
+- Manual toggle: Sidebar button, persists in localStorage
 - Transitions: Smooth color transitions
+- All components (syntax highlighting, Giscus, etc.) respect theme
 
-### 3.3 RSS Feed
+### 3.3 RSS/Atom Feed
 
-**Implementation:** Zola built-in
-- Format: Atom 1.0 (recommended) or RSS 2.0
-- Location: `/atom.xml` or `/rss.xml`
+**Implementation:** Jekyll Feed plugin (bundled with Chirpy)
+- Format: Atom
+- Location: `/feed.xml`
 - Include: Full post content
 
 ### 3.4 Taxonomies
 
 **Tags:**
 - URL structure: `/tags/{tag-name}/`
-- Display: Tag cloud or list on posts
-- Archive: Dedicated tags index page
+- Display: Tag cloud in sidebar, tags on posts
+- Archive: Dedicated tags page (`_tabs/tags.md`)
+
+**Categories:**
+- URL structure: `/categories/{category-name}/`
+- Hierarchical categories supported
+- Archive: Dedicated categories page (`_tabs/categories.md`)
 
 ### 3.5 Search
 
-**Implementation:** Zola built-in search
+**Implementation:** Chirpy built-in (client-side)
 - Index: JSON generated at build time
-- Frontend: Minimal JS search widget
-- Scope: Blog posts content and titles
+- Frontend: Built-in search modal with keyboard shortcut
+- Scope: Post titles, content, tags, categories
 
-### 3.6 Comments (Giscus)
+### 3.6 Archives
+
+**Implementation:** Chirpy built-in
+- Chronological list of all posts
+- Grouped by year
+- Dedicated archives page (`_tabs/archives.md`)
+
+### 3.7 Comments (Giscus)
 
 **Configuration:**
 - Repository: michaldabrowski/michaldabrowski.github.io
 - Mapping: pathname
-- Category: Announcements or dedicated
+- Category: Announcements
 - Theme: Match site theme (light/dark)
 - Lazy loading: Enabled
+- Provider set in `_config.yml` under `comments.provider: giscus`
 
-### 3.7 Analytics (GoatCounter)
+### 3.8 Analytics (GoatCounter)
 
 **Setup:**
-- Dashboard: dabrowski.goatcounter.com
+- Dashboard: mdabrowski.goatcounter.com
 - Privacy: No cookies, GDPR-compliant
 - Script: Async loading
+- Configured in `_config.yml` under `analytics.goatcounter.id`
+
+### 3.9 PWA (Progressive Web App)
+
+**Implementation:** Chirpy built-in
+- Installable web app
+- Offline cache support
+- Service worker for asset caching
+
+### 3.10 Table of Contents
+
+**Implementation:** Chirpy built-in
+- Global switch: `toc: true` in `_config.yml`
+- Per-post override: `toc: true/false` in frontmatter
+- Scroll spy with active section highlighting
+- Sidebar TOC on desktop, collapsible on mobile
+
+### 3.11 Mathematical Expressions (Optional)
+
+**Implementation:** MathJax or KaTeX (via Chirpy)
+- Enabled per-post with `math: true` in frontmatter
+- Inline and display math supported
+
+### 3.12 Mermaid Diagrams (Optional)
+
+**Implementation:** Mermaid.js (via Chirpy)
+- Enabled per-post with `mermaid: true` in frontmatter
+- Flowcharts, sequence diagrams, Gantt charts, etc.
 
 ## 4. Content Structure
 
@@ -129,41 +181,46 @@ Create a minimalist developer blog with:
 
 | Page | Path | Description |
 |------|------|-------------|
-| Home | `/` | Recent posts + intro |
-| Blog | `/blog/` | All posts chronologically |
-| About | `/about/` | Author bio |
-| Contact | `/contact/` | Social links |
+| Home | `/` | Recent posts (paginated) |
+| Categories | `/categories/` | All categories |
 | Tags | `/tags/` | All tags |
-| 404 | `/404.html` | Custom not found |
+| Archives | `/archives/` | Chronological post list |
+| About | `/about/` | Author bio |
+| 404 | `/404.html` | Custom not found (theme built-in) |
 
 ### 4.2 Blog Post Structure
 
 ```
-content/blog/
-├── _index.md           # Section configuration
+_posts/
 ├── 2026-01-31-first-post.md
-├── 2026-02-15-another-post/
-│   ├── index.md        # Post content
-│   └── image.png       # Co-located asset
+├── 2026-02-15-another-post.md
+```
+
+Post assets (images, etc.) go in:
+```
+assets/img/posts/
+├── 2026-01-31-first-post/
+│   └── image.png
 ```
 
 ### 4.3 Frontmatter Schema
 
-```toml
-+++
-title = "Required: Post title"
-date = 2026-01-31                    # Required
-updated = 2026-02-01                 # Optional
-description = "SEO description"      # Required
-draft = false                        # Optional, default false
-
-[taxonomies]
-tags = ["tag1", "tag2"]              # Required
-
-[extra]
-toc = true                           # Optional: table of contents
-math = false                         # Optional: KaTeX support
-+++
+```yaml
+---
+title: "Required: Post title"
+date: 2026-01-31                    # Required
+description: "SEO description"      # Required
+categories: [Category, Subcategory] # Required
+tags: [tag1, tag2]                  # Required
+toc: true                           # Optional, default true
+comments: true                      # Optional, default true
+math: false                         # Optional, enable MathJax/KaTeX
+mermaid: false                      # Optional, enable Mermaid diagrams
+pin: false                          # Optional, pin post to home page
+image:                              # Optional, post preview image
+  path: /assets/img/posts/image.png
+  alt: "Image description"
+---
 ```
 
 ## 5. Design Guidelines
@@ -171,30 +228,30 @@ math = false                         # Optional: KaTeX support
 ### 5.1 Principles
 
 - **Minimalism:** Content first, minimal UI chrome
-- **Readability:** Optimal line length (~65ch), proper spacing
-- **Performance:** Sub-second loads, no layout shifts
+- **Readability:** Optimal line length, proper spacing
+- **Performance:** Fast loads, no layout shifts
 - **Accessibility:** Semantic HTML, sufficient contrast
 
 ### 5.2 Typography
 
-- **Prose:** System font stack
+- **Prose:** System font stack (via Chirpy/Bootstrap)
 - **Code:** System monospace stack
-- **Base size:** 16px (1rem)
-- **Line height:** 1.5-1.6
+- **Base size:** Theme defaults
+- **Line height:** Theme defaults (~1.5-1.6)
 
 ### 5.3 Colors
 
-Pico CSS defaults with minimal customization:
-- Light: White background, dark text
+Chirpy theme defaults:
+- Light: Clean white background, dark text
 - Dark: Dark background, light text
-- Accent: Single brand color for links
+- Accent: Theme default for links and highlights
 
 ### 5.4 Layout
 
-- **Max width:** 768px for content
-- **Responsive:** Mobile-first
-- **Header:** Site title + minimal navigation
-- **Footer:** Copyright + social links
+- **Sidebar:** Left sidebar with avatar, title, navigation, social links, dark mode toggle
+- **Main content:** Responsive, optimal reading width
+- **TOC:** Right sidebar on desktop for posts
+- **Responsive:** Mobile-first, sidebar collapses on mobile
 
 ## 6. Performance Targets
 
@@ -203,38 +260,48 @@ Pico CSS defaults with minimal customization:
 | First Contentful Paint | < 1.0s |
 | Largest Contentful Paint | < 1.5s |
 | Time to Interactive | < 1.5s |
-| Total Page Size | < 100KB |
 | Lighthouse Score | 95+ |
 
 ## 7. SEO
 
 - Semantic HTML5
 - Meta descriptions on all pages
-- Open Graph tags
+- Open Graph tags (via jekyll-seo-tag, bundled with Chirpy)
 - Twitter Card tags
-- Sitemap.xml (Zola built-in)
-- robots.txt
+- Sitemap.xml (via jekyll-sitemap, bundled with Chirpy)
+- robots.txt (generated by jekyll-sitemap)
+- Google Search Console verification (via `_config.yml`)
+- Canonical URLs
+- Structured data
 
 ## 8. Deployment Pipeline
 
 ```yaml
-# .github/workflows/deploy.yml
-name: Deploy to GitHub Pages
+# .github/workflows/pages-deploy.yml
+name: Build and Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: taiki-e/install-action@zola
-      - run: zola build
-      - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./public
+          fetch-depth: 0
+          submodules: true
+      - uses: actions/configure-pages@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.3
+          bundler-cache: true
+      - run: bundle exec jekyll b -d "_site"
+        env:
+          JEKYLL_ENV: "production"
+      - run: bundle exec htmlproofer _site --disable-external
+      - uses: actions/upload-pages-artifact@v3
 
   deploy:
     needs: build
@@ -254,6 +321,9 @@ Features that may be added later:
 - Newsletter signup (Buttondown/Substack)
 - Projects/Portfolio section
 - Resume/CV page
-- Reading time estimates
+- Custom avatar image
+- Custom favicon set
+- Reading time estimates (built into Chirpy)
 - Related posts
 - Series/Collections support
+- Pinned posts on homepage
