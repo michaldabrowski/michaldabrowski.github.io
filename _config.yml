@@ -92,7 +92,7 @@ comments:
 # Self-hosted static assets, optional
 assets:
   self_host:
-    enabled:
+    enabled: true
     env:
 
 pwa:
